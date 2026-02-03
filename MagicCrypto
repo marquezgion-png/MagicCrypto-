@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Tap-to-Earn</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #121212; color: white; }
+        #tapBtn { padding: 20px 40px; font-size: 24px; cursor: pointer; border-radius: 50px; border: none; background: #00d1b2; color: white; transition: 0.3s; }
+        #tapBtn:disabled { background: #444; cursor: not-allowed; }
+        #status { margin-top: 20px; font-size: 18px; color: #aaa; }
+        .balance { font-size: 32px; font-weight: bold; margin-bottom: 30px; color: #ffdd57; }
+    </style>
+</head>
+<body>
+
+    <div class="balance">Bilancio: <span id="balance">0</span> USDT</div>
+    
+    <button id="tapBtn" onclick="handleTap()">PREMI E GUADAGNA</button>
+    
+    <div id="status">Disponibile ora!</div>
+
+    <script>
+        let balance = parseFloat(localStorage.getItem('usdt_balance')) || 0;
+        const COOLDOWN = 24 * 60 * 60 * 1000; // 24 Ore in millisecondi
+        
+        document.getElementById('balance').innerText = balance.toFixed(4);
+
+        function updateUI() {
+            const lastTap = localStorage.getItem('last_tap_time');
+            const now = Date.now();
+            const btn = document.getElementById('tapBtn');
+            const status = document.getElementById('status');
+
+            if (lastTap && (now - lastTap < COOLDOWN)) {
+                btn.disabled = true;
+                const remaining = COOLDOWN - (now - lastTap);
+                
+                // Calcolo ore, minuti, secondi
+                const h = Math.floor(remaining / 3600000);
+                const m = Math.floor((remaining % 3600000) / 60000);
+                const s = Math.floor((remaining % 60000) / 1000);
+                
+                status.innerText = `Torna tra: ${h}h ${m}m ${s}s`;
+                setTimeout(updateUI, 1000); // Aggiorna ogni secondo
+            } else {
+                btn.disabled = false;
+                status.innerText = "Disponibile ora!";
+            }
+        }
+
+        function handleTap() {
+            balance += 0.50; // Quanto guadagna per ogni click (es. 0.50 USDT)
+            localStorage.setItem('usdt_balance', balance);
+            localStorage.setItem('last_tap_time', Date.now());
+            
+            document.getElementById('balance').innerText = balance.toFixed(4);
+            updateUI();
+            alert("Hai guadagnato 0.50 USDT!");
+        }
+
+        updateUI(); // Avvio controllo all'apertura
+    </script>
+</body>
+</html>
